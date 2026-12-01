@@ -13,6 +13,15 @@ A small, dependency-free Sudoku game in a single HTML file. Open `index.html` in
 - **Auto-save.** Your game in progress is saved to `localStorage` and comes back after a reload, a discarded tab or a computer that went to sleep. The timer pauses while the tab is hidden.
 - Light and dark themes that follow your system setting. Works with a mouse, touch or keyboard.
 
+## Install as an app
+
+**Play it here: https://veyyunni-eng.github.io/sudoku/**
+
+It can be installed like an app. Once installed, it runs full-screen with its own icon and works offline.
+
+- **iPhone or iPad:** open the link in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android or desktop Chrome/Edge:** use **Install app** from the browser menu.
+
 ## Keyboard
 
 | Key | Action |

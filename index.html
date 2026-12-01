@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sudoku</title>
+<meta name="description" content="Dependency-free Sudoku with notes, undo, hints and auto-save.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sudoku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e131c" media="(prefers-color-scheme: dark)">
 <style>
   :root {
     --bg: #f4f6fb;
@@ -57,7 +67,9 @@
     color: var(--text);
     display: flex;
     justify-content: center;
-    padding: 24px 16px 60px;
+    /* safe-area insets keep content clear of the notch / home bar when run as a home-screen app */
+    padding: calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+             calc(60px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     min-height: 100vh;
   }
   .app { width: 100%; max-width: 560px; }
@@ -829,6 +841,11 @@
   let restored = false;
   try { restored = restoreGame(); } catch (e) { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
   if (!restored) newGame();
+
+  // Offline support / installable app (needs http(s), so skipped for file://)
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 })();
 </script>
 </body>
