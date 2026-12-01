@@ -1,7 +1,8 @@
 // Offline support. The page is network-first, so a new deploy shows up on the
 // next launch when online; everything falls back to the cache when offline.
 // Bump CACHE when the list of files changes.
-const CACHE = "sudoku-v1";
+const CACHE = "sudoku-v2";
+const FONT_HOSTS = ["api.fontshare.com", "cdn.fontshare.com"];
 const ASSETS = [
   "./",
   "./index.html",
@@ -25,7 +26,22 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // web font (Chillax): cache-first once seen, so the app keeps its face offline
+  if (FONT_HOSTS.includes(url.hostname)) {
+    e.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+        return res;
+      }))
+    );
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
 
   if (req.mode === "navigate") {
     // network-first for the page itself
